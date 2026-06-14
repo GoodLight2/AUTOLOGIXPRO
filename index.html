@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AUTOLOGIX PRO — Панель управления автомобилем</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+    <header>
+        <div class="logo">AUTOLOGIX <span>PRO</span></div>
+        <nav id="main-nav">
+            <a href="#" class="nav-link active-link" data-target="home-page">Главная</a>
+            <a href="#" class="nav-link" data-target="auth-page">Вход / Регистрация</a>
+            <a href="#" class="nav-link" data-target="car-page">Мое Авто</a>
+            <a href="#" class="nav-link" data-target="expenses-page">Расходы и Аналитика</a>
+            <a href="#" class="nav-link" data-target="maintenance-page">Плановое ТО</a>
+        </nav>
+    </header>
+
+    <main class="content-container" id="pdf-content">
+
+        <section id="home-page" class="page-section active">
+            <div class="welcome-hero">
+                <h1>Добро пожаловать в <span>AUTOLOGIX PRO</span></h1>
+                <p class="subtitle">Ваш персональный цифровой бортовой журнал для умного контроля автомобиля.</p>
+                <button type="button" class="btn-primary pulse" onclick="navigateTo('auth-page')">Начать работу</button>
+            </div>
+
+            <div class="about-section">
+                <h2>О системе</h2>
+                <div class="advantages-grid">
+                    <div class="adv-card">
+                        <div class="icon">📅</div>
+                        <h3>Контроль документов</h3>
+                        <p>Внесите дату оформления полиса или техосмотра, и система сама рассчитает сроки окончания действия на год вперед.</p>
+                    </div>
+                    <div class="adv-card">
+                        <div class="icon">🛢️</div>
+                        <h3>Мониторинг масла</h3>
+                        <p>Слежение за межсервисным интервалом и своевременное напоминание о замене масла по пробегу.</p>
+                    </div>
+                    <div class="adv-card">
+                        <div class="icon">📊</div>
+                        <h3>Учет расходов и PDF</h3>
+                        <p>Полная финансовая статистика с автоматическим расчетом итогов и возможностью выгрузки в PDF-отчет.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="auth-page" class="page-section">
+            <div class="auth-container">
+                <h2>Создать профиль</h2>
+                <p class="auth-subtitle">Зарегистрируйтесь для активации локальной панели управления</p>
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="reg-email">Электронная почта (Email)</label>
+                        <input type="email" id="reg-email" required placeholder="example@mail.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password">Пароль</label>
+                        <input type="password" id="reg-password" required placeholder="Мин. 6 символов">
+                    </div>
+                    <button type="submit" class="btn-success">Зарегистрироваться и продолжить →</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="car-page" class="page-section">
+            <h2>🚗 Параметры Автомобиля и Сервисные Сроки</h2>
+            <div class="grid-two-columns">
+                <div class="car-card">
+                    <form id="car-data-form">
+                        <h3>Основная информация</h3>
+                        <div class="form-group">
+                            <label for="car-brand">Марка и модель автомобиля:</label>
+                            <input type="text" id="car-brand" required placeholder="Например, Toyota Camry 70">
+                        </div>
+                        <div class="form-group">
+                            <label for="car-mileage">Текущий пробег автомобиля (км):</label>
+                            <input type="number" id="car-mileage" required placeholder="Например, 125000">
+                        </div>
+
+                        <h3>Даты оформления документов</h3>
+                        <div class="form-group">
+                            <label for="insurance-start-date">Дата, когда БЫЛА СДЕЛАНА страховка:</label>
+                            <input type="date" id="insurance-start-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="inspection-start-date">Дата, когда БЫЛ СДЕЛАН техосмотр:</label>
+                            <input type="date" id="inspection-start-date" required>
+                        </div>
+
+                        <h3>Замена моторного масла</h3>
+                        <div class="form-group">
+                            <label for="oil-change-date">Дата последней замены масла:</label>
+                            <input type="date" id="oil-change-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="oil-change-mileage">Пробег при последней замене масла (км):</label>
+                            <input type="number" id="oil-change-mileage" required placeholder="Например, 120000">
+                        </div>
+
+                        <button type="submit" class="btn-primary">Сохранить и рассчитать параметры</button>
+                    </form>
+                </div>
+
+                <div class="status-sidebar">
+                    <h3>Статус авто: <span id="display-car-name" class="highlight">Не указано</span></h3>
+                    <p style="margin-bottom: 15px;">Текущий пробег: <span id="display-car-mileage" class="highlight">0</span> км</p>
+                    
+                    <div id="insurance-alert" class="alert-box">Ожидание ввода данных страховки...</div>
+                    <div id="inspection-alert" class="alert-box">Ожидание ввода данных техосмотра...</div>
+                    <div id="oil-alert" class="alert-box">Ожидание ввода данных по маслу...</div>
+
+                    <button type="button" class="btn-next" onclick="navigateTo('expenses-page')" id="to-expenses-btn" style="display:none; margin-top:20px;">Перейти к Расходам →</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="expenses-page" class="page-section">
+            <div class="section-header-actions">
+                <h2>📊 Учет расходов и Финансовый Анализ</h2>
+                <button type="button" class="btn-pdf" onclick="exportToPDF()">📥 Сохранить отчет в PDF</button>
+            </div>
+            
+            <div class="grid-two-columns">
+                <div class="expenses-card">
+                    <form id="expense-form">
+                        <div class="form-group">
+                            <label for="expense-category">Категория затрат:</label>
+                            <select id="expense-category">
+                                <option value="Топливо">⛽ Топливо</option>
+                                <option value="ТО и Ремонт">🔧 ТО и Ремонт</option>
+                                <option value="Страховка/Налоги">📄 Страховка и Налоги</option>
+                                <option value="Мойка/Уход">🧼 Мойка и Уход</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-amount">Сумма затрат (₸):</label>
+                            <input type="number" id="expense-amount" required placeholder="Введите сумму в тенге">
+                        </div>
+                        <button type="submit" class="btn-success">Добавить в историю</button>
+                    </form>
+
+                    <div class="chart-wrapper" style="margin-top: 25px;">
+                        <canvas id="expensesChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="history-card">
+                    <h3>История последних затрат</h3>
+                    <ul id="expenses-list" class="styled-list">
+                        </ul>
+                    <div class="total-expenses-summary">
+                        Всего потрачено: <span id="total-amount-display">0</span> ₸
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="maintenance-page" class="page-section">
+            <h2>🔧 Плановое обслуживание и замена деталей</h2>
+            
+            <div class="grid-two-columns">
+                <div class="maintenance-card">
+                    <h3>➕ Создать свою плановую задачу</h3>
+                    <form id="custom-task-form" style="margin-top: 15px;">
+                        <div class="form-group">
+                            <label for="task-category">Выберите систему автомобиля:</label>
+                            <select id="task-category" onchange="updateDetailOptions()">
+                                <option value="">-- Выберите узел --</option>
+                                <option value="Двигатель">⚙️ Двигатель и Трансмиссия</option>
+                                <option value="Тормозная система">🛑 Тормозная система</option>
+                                <option value="Ходовая часть">🚘 Ходовая часть и Подвеска</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="task-detail">Что именно планируете заменить:</label>
+                            <select id="task-detail" disabled>
+                                <option value="">-- Сначала выберите систему --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="task-mileage">На каком пробеге произвести замену (км):</label>
+                            <input type="number" id="task-mileage" required placeholder="Например, 130000">
+                        </div>
+
+                        <button type="submit" class="btn-success">Добавить в мой план ТО</button>
+                    </form>
+
+                    <div class="user-tasks-wrapper" style="margin-top: 30px;">
+                        <h3>📋 Мой персональный план замен</h3>
+                        <ul id="user-tasks-list" class="styled-list">
+                            </ul>
+                    </div>
+                </div>
+
+                <div class="maintenance-card">
+                    <h3>ℹ️ Технический регламент и подсказки</h3>
+                    <p class="subtitle" style="text-align: left; margin-bottom: 15px;">Рекомендованные интервалы:</p>
+                    
+                    <div class="category-tabs">
+                        <button type="button" class="tab-btn active-tab" id="tab-engine" onclick="toggleMaintenanceCategory('engine-info', 'tab-engine')">⚙️ Двигатель</button>
+                        <button type="button" class="tab-btn" id="tab-brakes" onclick="toggleMaintenanceCategory('brakes-info', 'tab-brakes')">🛑 Тормоза</button>
+                        <button type="button" class="tab-btn" id="tab-suspension" onclick="toggleMaintenanceCategory('suspension-info', 'tab-suspension')">🚘 Ходовая</button>
+                    </div>
+
+                    <div class="category-details-wrapper">
+                        <div id="engine-info" class="maintenance-details" style="display: block;">
+                            <h4>Компоненты двигателя и привод</h4>
+                            <ul>
+                                <li><strong>Ремень/Цепь ГРМ:</strong> Замена каждые 60 000 - 90 000 км.</li>
+                                <li><strong>Свечи зажигания:</strong> Замена каждые 40 000 км.</li>
+                                <li><strong>Воздушный фильтр:</strong> Замена каждые 8 000 - 10 000 км.</li>
+                                <li><strong>Антифриз:</strong> Полная замена через 40 000 км или 2 года.</li>
+                            </ul>
+                        </div>
+
+                        <div id="brakes-info" class="maintenance-details" style="display: none;">
+                            <h4>Компоненты тормозной системы</h4>
+                            <ul>
+                                <li><strong>Тормозные колодки (передние):</strong> Замена каждые 25 000 - 30 000 км.</li>
+                                <li><strong>Тормозные колодки (задние):</strong> Замена каждые 50 000 - 60 000 км.</li>
+                                <li><strong>Тормозные диски:</strong> Замена каждые 70 000 км.</li>
+                                <li><strong>Тормозная жидкость:</strong> Полная замена каждые 2 года.</li>
+                            </ul>
+                        </div>
+
+                        <div id="suspension-info" class="maintenance-details" style="display: none;">
+                            <h4>Компоненты ходовой части и подвески</h4>
+                            <ul>
+                                <li><strong>Амортизаторы:</strong> Диагностика каждые 20 000 км.</li>
+                                <li><strong>Сайлентблоки и рычаги:</strong> Проверка раз в сезон.</li>
+                                <li><strong>Ступичные подшипники:</strong> Замена при появлении гула.</li>
+                                <li><strong>Жидкость ГУР:</strong> Замена каждые 50 000 км.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
